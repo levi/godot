@@ -8434,7 +8434,10 @@ Error RenderingDevice::initialize(RenderingContextDriver *p_context, DisplayServ
 	}
 
 	// Use the processor count as the max amount of transfer workers that can be created.
-	transfer_worker_pool_max_size = OS::get_singleton()->get_processor_count();
+	// std::thread::hardware_concurrency() is allowed to return zero when the
+	// platform cannot determine a value. Apple TV can do so, but the rendering
+	// device must always have room for at least one transfer worker.
+	transfer_worker_pool_max_size = MAX(1, OS::get_singleton()->get_processor_count());
 
 	// Pre-allocate to avoid locking a mutex when indexing into them.
 	transfer_worker_pool.resize(transfer_worker_pool_max_size);
