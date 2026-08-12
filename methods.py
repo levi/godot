@@ -637,6 +637,14 @@ def detect_darwin_sdk_path(platform, env):
         sdk_name = "iphonesimulator"
         var_name = "APPLE_SDK_PATH"
 
+    elif platform == "tvos":
+        sdk_name = "appletvos"
+        var_name = "APPLE_SDK_PATH"
+
+    elif platform == "tvossimulator":
+        sdk_name = "appletvsimulator"
+        var_name = "APPLE_SDK_PATH"
+
     elif platform == "visionos":
         sdk_name = "xros"
         var_name = "APPLE_SDK_PATH"

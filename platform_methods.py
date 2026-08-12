@@ -316,6 +316,12 @@ def setup_swift_builder(env, apple_platform, sdk_path, current_path, bridging_he
     elif apple_platform == "iossimulator":
         target_suffix = "ios14.0-simulator"  # iOS 14.0 needed for SwiftUI lifecycle
 
+    elif apple_platform == "tvos":
+        target_suffix = "tvos17.0"
+
+    elif apple_platform == "tvossimulator":
+        target_suffix = "tvos17.0-simulator"
+
     elif apple_platform == "visionos":
         target_suffix = "xros26.0"
 

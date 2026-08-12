@@ -37,10 +37,14 @@
 #import "drivers/apple_embedded/display_server_apple_embedded.h"
 #import "drivers/apple_embedded/godot_view_renderer.h"
 
+#if !defined(TVOS_ENABLED)
 #import <CoreMotion/CoreMotion.h>
+#endif
 
 static const int max_touches = 32;
+#if !defined(TVOS_ENABLED)
 static const float earth_gravity = 9.80665;
+#endif
 
 @interface GDTView () {
 	UITouch *godot_touches[max_touches];
@@ -58,7 +62,9 @@ static const float earth_gravity = 9.80665;
 
 @property(strong, nonatomic) CALayer<GDTDisplayLayer> *renderingLayer;
 
+#if !defined(TVOS_ENABLED)
 @property(strong, nonatomic) CMMotionManager *motionManager;
+#endif
 
 @property(assign, nonatomic) BOOL delegateDidFinishSetUp;
 
@@ -102,10 +108,12 @@ static const float earth_gravity = 9.80665;
 		self.renderingLayer = nil;
 	}
 
+#if !defined(TVOS_ENABLED)
 	if (self.motionManager) {
 		[self.motionManager stopDeviceMotionUpdates];
 		self.motionManager = nil;
 	}
+#endif
 
 	if (self.displayLink) {
 		[self.displayLink invalidate];
@@ -133,8 +141,11 @@ static const float earth_gravity = 9.80665;
 
 	[self initTouches];
 
+#if !defined(TVOS_ENABLED)
 	self.multipleTouchEnabled = YES;
+#endif
 
+#if !defined(TVOS_ENABLED)
 	// Configure and start accelerometer
 	if (!self.motionManager) {
 		self.motionManager = [[CMMotionManager alloc] init];
@@ -145,6 +156,7 @@ static const float earth_gravity = 9.80665;
 			self.motionManager = nil;
 		}
 	}
+#endif
 }
 
 - (void)system_theme_changed {
@@ -396,6 +408,9 @@ static const float earth_gravity = 9.80665;
 // MARK: Motion
 
 - (void)handleMotion {
+#if defined(TVOS_ENABLED)
+	return;
+#else
 	if (!self.motionManager) {
 		return;
 	}
@@ -465,6 +480,7 @@ static const float earth_gravity = 9.80665;
 			DisplayServerAppleEmbedded::get_singleton()->update_gyroscope(Vector3(rotation.x, rotation.y, rotation.z));
 		} break;
 	}
+#endif
 }
 
 @end

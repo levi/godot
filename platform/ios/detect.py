@@ -31,6 +31,7 @@ def get_opts():
         (("APPLE_SDK_PATH", "IOS_SDK_PATH"), "Path to the iOS SDK", ""),
         (("apple_target_triple", "ios_triple"), "Triple for the corresponding target Apple platform toolchain", ""),
         BoolVariable(("simulator", "ios_simulator"), "Build for Simulator", False),
+        BoolVariable("tvos", "Build the Apple TV variant", False),
         BoolVariable("generate_bundle", "Generate an APP bundle after building iOS/macOS binaries", False),
     ]
 
@@ -57,6 +58,11 @@ def get_flags():
 
 
 def configure(env: "SConsEnvironment"):
+    if env["tvos"]:
+        # tvOS does not expose camera capture or SDL's sbrk-backed allocator.
+        env["module_camera_enabled"] = False
+        env["sdl"] = False
+
     # Validate arch.
     supported_arches = ["x86_64", "arm64"]
     validate_arch(env["arch"], get_name(), supported_arches)
@@ -101,7 +107,19 @@ def configure(env: "SConsEnvironment"):
 
     ## Compile flags
 
-    if env["simulator"]:
+    if env["tvos"] and env["simulator"]:
+        env["APPLE_PLATFORM"] = "tvossimulator"
+        env.Append(ASFLAGS=["-mtvos-simulator-version-min=17.0"])
+        env.Append(CCFLAGS=["-mtvos-simulator-version-min=17.0"])
+        env.Append(CPPDEFINES=["IOS_SIMULATOR", "TVOS_ENABLED"])
+        env.extra_suffix = ".tvos.simulator" + env.extra_suffix
+    elif env["tvos"]:
+        env["APPLE_PLATFORM"] = "tvos"
+        env.Append(ASFLAGS=["-mtvos-version-min=17.0"])
+        env.Append(CCFLAGS=["-mtvos-version-min=17.0"])
+        env.Append(CPPDEFINES=["TVOS_ENABLED"])
+        env.extra_suffix = ".tvos" + env.extra_suffix
+    elif env["simulator"]:
         env["APPLE_PLATFORM"] = "iossimulator"
         env.Append(ASFLAGS=["-mios-simulator-version-min=14.0"])
         env.Append(CCFLAGS=["-mios-simulator-version-min=14.0"])
@@ -117,7 +135,7 @@ def configure(env: "SConsEnvironment"):
 
     if env["arch"] == "x86_64":
         if not env["simulator"]:
-            print_error("Building for iOS with 'arch=x86_64' requires 'simulator=yes'.")
+            print_error("Building for an Apple embedded platform with 'arch=x86_64' requires 'simulator=yes'.")
             sys.exit(255)
 
         env["ENV"]["MACOSX_DEPLOYMENT_TARGET"] = "10.9"
@@ -153,7 +171,7 @@ def configure(env: "SConsEnvironment"):
     env.Prepend(CPPPATH=["#platform/ios"])
     env.Append(CPPDEFINES=["IOS_ENABLED", "APPLE_EMBEDDED_ENABLED", "UNIX_ENABLED", "COREAUDIO_ENABLED"])
 
-    if env["metal"] and env["simulator"]:
+    if env["metal"] and env["simulator"] and not env["tvos"]:
         print_warning("iOS Simulator does not support the Metal rendering driver")
         env["metal"] = False
 

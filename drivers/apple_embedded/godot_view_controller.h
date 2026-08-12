@@ -40,7 +40,7 @@
 @property(nonatomic, readonly, strong) GDTView *godotView;
 @property(nonatomic, readonly, strong) GDTKeyboardInputView *keyboardView;
 
-#ifdef IOS_ENABLED
+#if defined(IOS_ENABLED) && !defined(TVOS_ENABLED)
 - (void)propagateUIPreferencesToRootViewController;
 #endif
 

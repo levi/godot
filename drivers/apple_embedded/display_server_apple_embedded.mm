@@ -668,7 +668,7 @@ void DisplayServerAppleEmbedded::screen_set_orientation(DisplayServerEnums::Scre
 	ERR_FAIL_INDEX(p_screen, screen_count);
 
 	screen_orientation = p_orientation;
-#ifdef IOS_ENABLED
+#if defined(IOS_ENABLED) && !defined(TVOS_ENABLED)
 	// Under the SwiftUI app lifecycle, GDTViewController is wrapped by a UIHostingController
 	// that is the window's root VC. iOS queries the root VC for orientation preferences, so we
 	// must install the selectors on the hosting class before requesting an orientation update.
@@ -789,13 +789,21 @@ bool DisplayServerAppleEmbedded::has_hardware_keyboard() const {
 }
 
 void DisplayServerAppleEmbedded::clipboard_set(const String &p_text) {
+#if defined(TVOS_ENABLED)
+	return;
+#else
 	[UIPasteboard generalPasteboard].string = [NSString stringWithUTF8String:p_text.utf8().get_data()];
+#endif
 }
 
 String DisplayServerAppleEmbedded::clipboard_get() const {
+#if defined(TVOS_ENABLED)
+	return String();
+#else
 	NSString *text = [UIPasteboard generalPasteboard].string;
 
 	return String::utf8([text UTF8String]);
+#endif
 }
 
 void DisplayServerAppleEmbedded::screen_set_keep_on(bool p_enable) {

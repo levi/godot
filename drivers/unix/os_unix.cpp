@@ -713,6 +713,9 @@ PackedByteArray OS_Unix::string_to_multibyte(const String &p_encoding, const Str
 }
 
 Dictionary OS_Unix::execute_with_pipe(const String &p_path, const List<String> &p_arguments, bool p_blocking) {
+#ifdef TVOS_ENABLED
+	ERR_FAIL_V_MSG(Dictionary(), "Creating child processes is unavailable on tvOS.");
+#else
 #define CLEAN_PIPES \
 	if (pipe_in[0] >= 0) { \
 		::close(pipe_in[0]); \
@@ -820,6 +823,7 @@ Dictionary OS_Unix::execute_with_pipe(const String &p_path, const List<String> &
 #undef CLEAN_PIPES
 	return ret;
 #endif
+#endif
 }
 
 int OS_Unix::_wait_for_pid_completion(const pid_t p_pid, int *r_status, int p_options, pid_t *r_pid) {
@@ -879,7 +883,9 @@ bool OS_Unix::_check_pid_is_running(const pid_t p_pid, int *r_status) const {
 }
 
 Error OS_Unix::execute(const String &p_path, const List<String> &p_arguments, String *r_pipe, int *r_exitcode, bool read_stderr, Mutex *p_pipe_mutex, bool p_open_console) {
-#ifdef __EMSCRIPTEN__
+#if defined(TVOS_ENABLED)
+	ERR_FAIL_V_MSG(ERR_UNAVAILABLE, "Creating child processes is unavailable on tvOS.");
+#elif defined(__EMSCRIPTEN__)
 	// Don't compile this code at all to avoid undefined references.
 	// Actual virtual call goes to OS_Web.
 	ERR_FAIL_V(ERR_BUG);
@@ -953,7 +959,9 @@ Error OS_Unix::execute(const String &p_path, const List<String> &p_arguments, St
 }
 
 Error OS_Unix::create_process(const String &p_path, const List<String> &p_arguments, ProcessID *r_child_id, bool p_open_console) {
-#ifdef __EMSCRIPTEN__
+#if defined(TVOS_ENABLED)
+	ERR_FAIL_V_MSG(ERR_UNAVAILABLE, "Creating child processes is unavailable on tvOS.");
+#elif defined(__EMSCRIPTEN__)
 	// Don't compile this code at all to avoid undefined references.
 	// Actual virtual call goes to OS_Web.
 	ERR_FAIL_V(ERR_BUG);

@@ -163,16 +163,20 @@
 - (void)viewDidLoad {
 	[super viewDidLoad];
 
+#if !defined(TVOS_ENABLED)
 	[self observeKeyboard];
+#endif
 	[self displayLoadingOverlay];
 
+#if !defined(TVOS_ENABLED)
 	[self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
+#endif
 }
 
 - (void)viewDidAppear:(BOOL)animated {
 	[super viewDidAppear:animated];
 	[self.godotView startRendering];
-#ifdef IOS_ENABLED
+#if defined(IOS_ENABLED) && !defined(TVOS_ENABLED)
 	[self propagateUIPreferencesToRootViewController];
 #endif
 }
@@ -183,6 +187,9 @@
 }
 
 - (void)observeKeyboard {
+#if defined(TVOS_ENABLED)
+	return;
+#else
 	print_verbose("Setting up keyboard input view.");
 	self.keyboardView = [GDTKeyboardInputView new];
 	[self.view addSubview:self.keyboardView];
@@ -198,6 +205,7 @@
 			   selector:@selector(keyboardHidden:)
 				   name:UIKeyboardDidHideNotification
 				 object:nil];
+#endif
 }
 
 - (void)displayLoadingOverlay {
@@ -241,7 +249,7 @@
 }
 
 // Propagate UI preferences to the root VC (the SwiftUI hosting controller doesn't delegate these).
-#ifdef IOS_ENABLED
+#if defined(IOS_ENABLED) && !defined(TVOS_ENABLED)
 - (void)propagateUIPreferencesToRootViewController {
 	UIViewController *rootVC = self.view.window.rootViewController;
 	if (!rootVC || rootVC == self) {
@@ -273,7 +281,7 @@
 
 // MARK: Orientation
 
-#ifdef IOS_ENABLED
+#if defined(IOS_ENABLED) && !defined(TVOS_ENABLED)
 - (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator {
 	[super viewWillTransitionToSize:size withTransitionCoordinator:coordinator];
 
@@ -375,6 +383,7 @@
 // MARK: Keyboard
 
 - (void)keyboardOnScreen:(NSNotification *)notification {
+#if !defined(TVOS_ENABLED)
 	NSDictionary *info = notification.userInfo;
 	NSValue *value = info[UIKeyboardFrameEndUserInfoKey];
 
@@ -384,6 +393,7 @@
 	if (DisplayServerAppleEmbedded::get_singleton()) {
 		DisplayServerAppleEmbedded::get_singleton()->virtual_keyboard_set_height(keyboardFrame.size.height);
 	}
+#endif
 }
 
 - (void)keyboardHidden:(NSNotification *)notification {
